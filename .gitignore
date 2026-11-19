@@ -29,3 +29,17 @@ mockup/
 # Sanity Studio build output and local runtime state
 studio/dist/
 studio/.sanity/
+
+# Credentials and local environment configuration
+.env.*
+!.env.example
+*.p8
+*.p12
+*.mobileprovision
+*.jks
+*.key
+
+# Local previews and manual fixtures containing member identities
+/design/
+/mobile/test-results/
+/supabase/fixtures/test_members.sql

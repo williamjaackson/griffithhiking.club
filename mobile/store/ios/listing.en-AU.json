@@ -1,0 +1,12 @@
+{
+  "name": "Griffith Hiking Club",
+  "subtitle": "Events, trail pass and photos",
+  "description": "Find your next Griffith Hiking Club event, register and see where to meet. Some trips require organiser approval. Once your place is confirmed, use the event chat to organise a lift or ask what to bring.\n\nAt the trailhead, show your digital trail pass to the organiser or check in over Bluetooth. Check out when you’re back. Your attendance and walking distance appear on your profile.\n\nAfter the trip, open the event album to share your photos and save originals to your photo library.\n\nSign in with your Griffith student Microsoft account to join.",
+  "keywords": "bushwalking,hikes,camping,outdoors,student,Brisbane,Gold Coast",
+  "supportUrl": "https://griffithhiking.club/support/",
+  "primaryCategory": "Sports",
+  "primaryLanguage": "en-AU",
+  "bundleId": "club.griffithhiking.app",
+  "sku": "GHC-IOS-01",
+  "price": "Free"
+}

@@ -41,6 +41,27 @@ jobs:
       # The studio is its own package, outside astro check's reach.
       - run: pnpm check:studio
 
+      # The native app is checked separately from Astro and Sanity.
+      - run: pnpm check:mobile
+      - run: pnpm lint:mobile
+      - run: pnpm test:mobile
+      - run: pnpm build:mobile
+
       # Reads the calendar from Sanity, so this needs the network and a filled-in
       # sanity.project.json. No token: the dataset is public.
       - run: pnpm build
+
+  database:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm db:start
+      - run: pnpm db:test
+      - if: always()
+        run: pnpm exec supabase stop --no-backup

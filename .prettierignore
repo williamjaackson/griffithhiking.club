@@ -7,3 +7,17 @@ pnpm-lock.yaml
 mockup/
 studio/dist/
 studio/.sanity/
+
+mobile/.expo/
+mobile/dist/
+mobile/ios/
+mobile/android/
+mobile/expo-env.d.ts
+# Standalone design export embeds images and fonts.
+design/ios-app.html
+
+# Local-only previews and test transcripts
+design/
+mobile/test-results/
+supabase/.temp/
+supabase/.branches/
