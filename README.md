@@ -45,3 +45,11 @@ pnpm dev --background
 Open [localhost:4321](http://localhost:4321).
 
 [CMS](docs/cms.md) · [Offline scanner](docs/scanner.md) · [Deployment](docs/deploy.md)
+
+## Mobile app
+
+The iOS and Android app lives in [`mobile/`](mobile/README.md). Release 1 uses
+managed Supabase for Microsoft sign-in, onboarding, membership and events, with
+officer controls. It has no demo data or runtime CMS dependency; the public
+website continues to use Sanity. See the mobile README for configuration, checks
+and the remaining hosted authentication and distribution setup.

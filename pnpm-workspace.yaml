@@ -1,7 +1,7 @@
-# The Sanity Studio is its own package so React and the studio bundle never
-# enter the Astro build. One lockfile, one install, one format check.
+# Studio and mobile are separate packages. One lockfile and one install.
 packages:
   - studio
+  - mobile
 
 # esbuild's postinstall links its platform binary, which Astro's build needs.
 # Declared here so CI installs match local without an interactive approval.
