@@ -3,7 +3,9 @@
 The hike calendar is edited in a Sanity Studio and read by the site at build
 time. Nothing else on the site is in Sanity. The home page copy, the photo rail
 and the Instagram gallery are still YAML under `src/content` and change through
-a pull request.
+a pull request. Website-only hike announcements live in `src/content/website-events`
+beside their posters. They appear under Upcoming hikes and stay out of the
+attendance scanner.
 
 The studio is at `https://<studioHost>.sanity.studio`, where `studioHost` is the
 value in `sanity.project.json`. Executives sign in with Google. They need no
