@@ -18,9 +18,26 @@ import { getHome } from "../lib/home";
  *  rolls the dates over - see .github/workflows/deploy.yml. Because filtering is
  *  day-granular, once a day is exactly enough.
  */
-const all = await getCollection("events");
+const [calendar, announcements] = await Promise.all([
+  getCollection("events"),
+  getCollection("websiteEvents"),
+]);
+// Once an outing is published in Sanity, its calendar entry takes precedence.
+const websiteOnly = announcements.filter(
+  (announcement) =>
+    !calendar.some(
+      (event) =>
+        event.id === announcement.id ||
+        (event.data.start === announcement.data.start &&
+          event.data.title.toLowerCase() ===
+            announcement.data.title.toLowerCase()),
+    ),
+);
 const { next, queue } = splitUpcoming(
-  all.map((entry) => entry.data),
+  [
+    ...calendar.map(({ data }) => ({ ...data, poster: undefined })),
+    ...websiteOnly.map(({ data }) => data),
+  ],
   clubToday(new Date()),
 );
 const nextBadge = next ? formatBadge(next) : null;
@@ -91,7 +108,8 @@ const { eventsPhoto, eventsPhotoAlt, eventsFocalPoint } = home;
             )}
 
             {/* An application-only outing has one action, and it is the form.
-                Everything else opens the join dialog, which is the club's
+                Website announcements link to the supplied poster.
+                Other outings open the join dialog, which is the club's
                 standing call to action. */}
             {next.applyUrl ? (
               <a
@@ -105,12 +123,16 @@ const { eventsPhoto, eventsPhotoAlt, eventsFocalPoint } = home;
             ) : (
               <a
                 class="events__cta rounded-pill px-control-inline py-control-block gap-control-gap eyebrow bg-cream text-olive-dark mt-7 inline-flex w-fit items-center"
-                href={links.campusGroups}
+                href={next.poster?.src ?? links.campusGroups}
                 target="_blank"
                 rel="noreferrer"
-                data-join
+                data-join={next.poster ? undefined : ""}
               >
-                {next.kind === "social" ? "Join the club" : "Join this hike"}
+                {next.poster
+                  ? "View hike poster"
+                  : next.kind === "social"
+                    ? "Join the club"
+                    : "Join this hike"}
               </a>
             )}
 
@@ -144,7 +166,17 @@ const { eventsPhoto, eventsPhotoAlt, eventsFocalPoint } = home;
                     </span>
                     <span class="caption mt-2 block opacity-70">
                       {event.place}
+                      {event.poster && ` · ${event.detail}`}
                     </span>
+                    {event.poster && (
+                      <a
+                        class="events__link caption mt-2 inline-block"
+                        href={event.poster.src}
+                      >
+                        View hike poster
+                        <span class="sr-only"> for {event.title}</span>
+                      </a>
+                    )}
                     {/* The designated spot for what qualifies the outing: how
                         hard it is, and whether you have to apply. Wraps on a
                         narrow row, and pushes the apply link to the far edge

@@ -88,38 +88,44 @@ const eventDate = z
  *  The schema still runs on every document. The studio enforces the same rules
  *  before Publish, but the build is the last line, and a build that trusted the
  *  CMS would ship whatever a future studio change let through. */
-const events = defineCollection({
-  loader: fetchEvents,
-  schema: z
-    .object({
-      title: z.string().min(1, "every event needs a name"),
-      start: eventDate,
-      /** Only for trips spanning more than one day. A single-day hike leaves
-       *  this out entirely rather than repeating the start date. */
-      end: eventDate.optional(),
-      /** Where it is - the park or suburb, not a street address. */
-      place: z.string().min(1, "every event needs a place"),
-      /** The one-line character of the outing: "Sunset hike", "Full day". */
-      detail: z.string(),
-      /** Drives how the entry is presented. A social night is not a hike and
-       *  must not be listed as though it were. */
-      kind: z.enum(KINDS),
-      /** Left unset when it does not apply. Grading is safety information, so
-       *  it is never guessed on an editor's behalf. */
-      difficulty: z.enum(DIFFICULTIES).optional(),
-      /** Present when places are by application rather than turning up. The
-       *  presence of the link is what makes an outing application-only, so the
-       *  two can never disagree. */
-      applyUrl: z.string().url().optional(),
-    })
-    .refine((event) => !event.end || event.end >= event.start, {
-      message: "the end date cannot be before the start date",
-      path: ["end"],
-    })
-    .refine((event) => !(event.kind === "social" && event.difficulty), {
-      message: "a social event has no difficulty grade",
-      path: ["difficulty"],
-    }),
+const eventSchema = z
+  .object({
+    title: z.string().min(1, "every event needs a name"),
+    start: eventDate,
+    /** Only for trips spanning more than one day. A single-day hike leaves
+     *  this out entirely rather than repeating the start date. */
+    end: eventDate.optional(),
+    /** Where it is - the park or suburb, not a street address. */
+    place: z.string().min(1, "every event needs a place"),
+    /** The one-line character of the outing: "Sunset hike", "Full day". */
+    detail: z.string(),
+    /** Drives how the entry is presented. A social night is not a hike and
+     *  must not be listed as though it were. */
+    kind: z.enum(KINDS),
+    /** Left unset when it does not apply. Grading is safety information, so
+     *  it is never guessed on an editor's behalf. */
+    difficulty: z.enum(DIFFICULTIES).optional(),
+    /** Present when places are by application rather than turning up. The
+     *  presence of the link is what makes an outing application-only, so the
+     *  two can never disagree. */
+    applyUrl: z.string().url().optional(),
+  })
+  .refine((event) => !event.end || event.end >= event.start, {
+    message: "the end date cannot be before the start date",
+    path: ["end"],
+  })
+  .refine((event) => !(event.kind === "social" && event.difficulty), {
+    message: "a social event has no difficulty grade",
+    path: ["difficulty"],
+  });
+
+const events = defineCollection({ loader: fetchEvents, schema: eventSchema });
+
+// Website-only announcements appear on the home page. The attendance scanner
+// continues to use the shared Sanity calendar.
+const websiteEvents = defineCollection({
+  loader: glob({ pattern: "*.yaml", base: "./src/content/website-events" }),
+  schema: ({ image }) => eventSchema.and(z.object({ poster: image() })),
 });
 
-export const collections = { home, moments, instagram, events };
+export const collections = { home, moments, instagram, events, websiteEvents };
